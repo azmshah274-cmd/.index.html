@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>GOLD AI PRO V12</title>
+<style>
+:root{--bg:#09111f;--panel:#121e31;--panel2:#0c1728;--line:#2b3d58;--gold:#e8bd55;--text:#edf3fb;--muted:#a6b4c9;--green:#39cf91;--red:#ff777e;--blue:#76b9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#08111f,#101d31);color:var(--text);font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brand{font-size:27px;font-weight:900;letter-spacing:.3px}.brand span,h2{color:var(--gold)}.sub,.note,.muted{color:var(--muted);font-size:12px;line-height:1.7}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--gold);color:#171717;font-weight:800;cursor:pointer}
+button.secondary{background:#20324b;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}
+input,select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;min-width:0}
+input:disabled{opacity:.5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.status{padding:9px 11px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:12px;line-height:1.6;margin-top:10px}
+.signal{text-align:center;font-size:27px;font-weight:900;color:var(--gold);padding:8px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.metric,.level{background:var(--panel2);border:1px solid var(--line);padding:10px;border-radius:10px;min-width:0}
+.metric small,.level small{display:block;color:var(--muted);font-size:11px}.metric b,.level b{display:block;font-size:16px;margin-top:5px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:5px 9px;color:var(--muted);font-size:11px;margin:2px}
+.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--gold)}
+.tfgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.tfbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}.tfbox b{display:block;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--muted)}
+.footer{font-size:11px;color:var(--muted);line-height:1.8;padding:3px}
+.alert-list{display:grid;gap:7px;margin-top:10px}
+.alert-item{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px;line-height:1.6}
+.alert-item b{color:var(--gold)}
+.alert-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:520px){.alert-controls{grid-template-columns:1fr}}
+
+@media(max-width:720px){.grid{grid-template-columns:1fr}.levels{grid-template-columns:repeat(2,1fr)}.tfgrid{grid-template-columns:repeat(3,1fr)}.wrap{padding:10px}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body><main class="wrap">
+<header class="top">
+ <div><div class="brand"><span>GOLD</span> AI PRO <small style="font-size:12px;color:var(--gold)">V12</small></div><div class="sub" id="tag">شیکەرەوەی بازاڕی زێڕ · 1M تا 4H</div></div>
+ <div class="actions" style="margin:0"><button class="secondary" id="langBtn">English</button><button id="refreshBtn">نوێکردنەوە</button></div>
+</header>
+
+<div class="grid">
+<section class="card">
+ <h2 id="marketTitle">پەیوەندی داتا و زانیاری بازاڕ</h2>
+ <label id="apiLabel">Twelve Data API Key</label>
+ <input id="apiKey" type="password" autocomplete="off" placeholder="API key ـەکەت لێرە دابنێ">
+ <div class="actions"><button id="saveKey">پاشەکەوتکردنی کلیلی API</button><button class="secondary" id="clearKey">سڕینەوە</button></div>
+ <div class="status" id="apiStatus">داتای ئۆتۆماتیکی هێشتا پەیوەست نەکراوە. کلیلی API دابنێ و نوێکردنەوە بکە.</div>
+ <div class="row">
+  <div><label id="symbolLabel">Symbol</label><input id="symbol" value="XAU/USD"></div>
+  <div><label id="priceLabel">نرخی ئێستا (دەستی)</label><input id="manualPrice" type="number" step=".01" placeholder="بۆ نموونە 4200.00"></div>
+ </div>
+ <div class="row">
+  <div><label id="supportLabel">Support (ئاراستەی پشتگیری)</label><input id="support" type="number" step=".01" placeholder="ئارەزوومەندانە"></div>
+  <div><label id="resistanceLabel">Resistance (ئاستی بەرگری)</label><input id="resistance" type="number" step=".01" placeholder="ئارەزوومەندانە"></div>
+ </div>
+ <div class="row">
+  <div><label id="baseModeLabel">بنەمای GANN</label><select id="baseMode"><option value="current">نرخی ئێستا</option><option value="manual">بنەمای دەستی</option></select></div>
+  <div><label id="baseLabel">GANN Base Price</label><input id="base" type="number" step=".01" disabled placeholder="بەتاڵ = نرخی ئێستا"></div>
+ </div>
+ <div class="actions"><button id="analyzeBtn">شیکاری بکە</button><button class="secondary" id="autoBtn">داتای ئۆتۆماتیک</button></div>
+ <p class="note" id="apiNote">تێبینی: کلیلەکە تەنها لە ناو ئەم وێبگەڕەدا پاشەکەوت دەکرێت. API ـی بێبەرامبەر سنووری داواکاری هەیە؛ ئەگەر سنوور پڕ بوو، نرخی دەستی بەکاربهێنە.</p>
+</section>
+
+<section class="card">
+ <h2 id="signalTitle">ئەنجامی شیکاری</h2><div class="signal" id="signal">WAIT</div>
+ <div class="status" id="reason">چاوەڕێی داتا و پشتڕاستکردنەوەی کندڵەکان بە.</div>
+ <div class="metrics">
+  <div class="metric"><small id="priceNowLabel">نرخی بازاڕ</small><b id="currentPrice">—</b></div>
+  <div class="metric"><small id="biasLabel">ئاراستە</small><b id="bias">—</b></div>
+  <div class="metric"><small id="scoreLabel">هاوتەریبون</small><b id="score">—</b></div>
+  <div class="metric"><small>ENTRY</small><b id="entry">—</b></div>
+  <div class="metric"><small>STOP LOSS</small><b id="sl">—</b></div>
+  <div class="metric"><small>RISK / REWARD</small><b id="rr">—</b></div>
+  <div class="metric"><small>TAKE PROFIT 1</small><b id="tp1">—</b></div>
+  <div class="metric"><small>TAKE PROFIT 2</small><b id="tp2">—</b></div>
+  <div class="metric"><small id="confirmLabel">پشتڕاستکردنەوە</small><b id="confirm">—</b></div>
+ </div>
+ <p class="note" id="signalNote">BUY WATCH / SELL WATCH واتای چاودێرییە، نەک فەرمانی کردنەوەی مامەڵە. بۆ سیگناڵی ورد، کندڵی داخراو و ڕێککەوتنی چەند تایمفرەیم پێویستە.</p>
+</section>
+</div>
+
+<section class="card">
+ <h2 id="chartTitle">چارتی ڕاستەقینەی کندڵ · LIVE CANDLE CHART</h2>
+ <div class="actions" style="margin-top:0;margin-bottom:10px">
+  <button id="chart1m" class="secondary">1M</button>
+  <button id="chart5m" class="secondary">5M</button>
+ </div>
+ <div id="priceChart" style="height:320px;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0c1728"></div>
+ <div class="status" id="chartLegend">هێڵی سەوز = Support · سوور = Resistance · زەرد/شین = GANN · تیر = BUY/SELL WATCH تەنها لە کاتی پشتڕاستبوونەوە</div>
+ <div class="status" id="chartStatus">بۆ بینینی چارت، داتای API باربکە. چارتەکە لەسەر داتای کندڵی ڕاستەقینەی Twelve Data کار دەکات.</div>
+ <p class="note" id="chartNote">تێبینی V12: هەڵسەنگاندنی ئاراستە و کندڵ لەسەر کندڵە داخراوەکانە؛ تیرەکانی BUY/SELL تەنها کاتێک دەردەکەون کە هەموو مەرجەکان پشتڕاست بن. بۆ چارت ئینتەرنێت پێویستە.</p>
+</section>
+
+<section class="card">
+ <h2 id="tfTitle">شیکاری چەند تایمفرەیم · Multi-timeframe</h2>
+ <div class="tfgrid">
+  <div class="tfbox">4H<b id="tf4h">نەدراوە</b></div><div class="tfbox">1H<b id="tf1h">نەدراوە</b></div>
+  <div class="tfbox">15M<b id="tf15m">نەدراوە</b></div><div class="tfbox">5M<b id="tf5m">نەدراوە</b></div>
+  <div class="tfbox">1M<b id="tf1m">نەدراوە</b></div>
+ </div>
+ <p class="note" id="tfNote">لە API ـی 1M ـەوە کندڵی 5M، 15M، 1H و 4H بە شێوەی کۆکردنەوە دروست دەکرێن. ئەمە داواکاری API کەم دەکاتەوە.</p>
+</section>
+
+<div class="grid">
+<section class="card">
+ <h2>SNR · Support / Resistance</h2>
+ <div class="levels">
+  <div class="level"><small>SUPPORT</small><b id="showSupport">—</b></div>
+  <div class="level"><small>RESISTANCE</small><b id="showResistance">—</b></div>
+  <div class="level"><small>SUPPORT DIST.</small><b id="supportDist">—</b></div>
+  <div class="level"><small>RESISTANCE DIST.</small><b id="resistanceDist">—</b></div>
+ </div>
+ <div class="status" id="snrStatus">ئاستی SNR بە دەست داخڵ بکە، یان لە چارتەکەتەوە دیاری بکە.</div>
+</section>
+<section class="card">
+ <h2>MARKET STRUCTURE & LIQUIDITY</h2>
+ <div class="metrics">
+  <div class="metric"><small>4H EMA BIAS</small><b id="emaBias">—</b></div>
+  <div class="metric"><small>1H MSS</small><b id="mss">—</b></div>
+  <div class="metric"><small>LIQUIDITY</small><b id="liquidity">—</b></div>
+ </div>
+ <div class="status" id="structureNote">پێویستە داتای کندڵی بەردەست بێت بۆ هەڵسەنگاندنی پێکهاتە.</div>
+</section>
+</div>
+
+
+<section class="card" id="alertPanel">
+ <h2 id="alertTitle">SMART ALERT SYSTEM · ئاگادارکردنەوەی زیرەک</h2>
+ <div class="status" id="alertStatus">ئاگادارکردنەوەکان ناچالاکن. دوگمەی چالاککردن دابگرە بۆ ڕێگەدان بە دەنگ و Notification.</div>
+ <div class="alert-controls">
+  <div>
+   <label id="alertDistanceLabel">مەودای نزیکی GANN (%)</label>
+   <input id="alertDistance" type="number" min="0.01" max="2" step="0.01" value="0.15">
+  </div>
+  <div>
+   <label id="alertSoundLabel">دەنگی ئاگادارکردنەوە</label>
+   <select id="alertSound"><option value="on">چالاک</option><option value="off">ناچالاک</option></select>
+  </div>
+ </div>
+ <div class="actions">
+  <button id="enableAlerts">چالاککردنی ئاگادارکردنەوە</button>
+  <button class="secondary" id="clearAlerts">پاککردنەوەی لیست</button>
+ </div>
+ <div class="alert-list" id="alertList"><div class="alert-item">هێشتا هیچ ئاگادارکردنەوەیەک نییە.</div></div>
+ <p class="note" id="alertNote">ئاگادارکردنەوەکان تەنها لە کاتی نوێکردنەوەی داتا یان شیکاری کار دەکەن. BUY/SELL WATCH هەروا بە مەرجی توندی V11 دەبەسترێت؛ هیچ ئۆردەرێک ناکرێتەوە.</p>
+</section>
+
+<section class="card">
+ <h2>GANN SQUARE OF 9 · 45° / 90° / 180° / 360°</h2>
+ <span class="pill" id="baseUsed">Base: —</span><span class="pill" id="marketUsed">Market: —</span>
+ <div class="levels" id="gannLevels"></div>
+ <div class="status" id="nearest">نزیکترین ئاستی GANN: —</div>
+ <p class="note">فۆرمولا: (√Base ± Angle/180)². ئاستەکان ئاماژەن و سیگناڵی دڵنیای مامەڵە نین.</p>
+</section>
+
+<p class="footer" id="disclaimer">ئاگاداری: ئەم ئامرازە بۆ یارمەتی شیکارییە و قازانج مسۆگەر ناکات. داتای API لەوانەیە دوا بکەوێت یان سنووردار بێت. هەمیشە مەترسی مامەڵەکەت بەڕێوەببە.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let candles={},lastDataAt=null,english=false,autoTimer=null,priceChart=null,candleSeries=null,chartInterval="1M",chartPriceLines=[];
+let alertsEnabled=false,lastAlertTimes={},lastObservedPrice=null,lastSignalState="WAIT",lastBiasState={},alertLog=[];
+const ALERT_COOLDOWN_MS=5*60*1000;
+
+const translations={
+ku:{tag:"شیکەرەوەی بازاڕی زێڕ · 1M تا 4H",marketTitle:"پەیوەندی داتا و زانیاری بازاڕ",apiLabel:"کلیلی Twelve Data API",saveKey:"پاشەکەوتکردنی کلیلی API",clearKey:"سڕینەوە",symbolLabel:"Symbol",priceLabel:"نرخی ئێستا (دەستی)",supportLabel:"Support (ئاستی پشتگیری)",resistanceLabel:"Resistance (ئاستی بەرگری)",baseModeLabel:"بنەمای GANN",baseLabel:"GANN Base Price",analyze:"شیکاری بکە",auto:"داتای ئۆتۆماتیک",signalTitle:"ئەنجامی شیکاری",priceNowLabel:"نرخی بازاڕ",biasLabel:"ئاراستە",scoreLabel:"هاوتەریبون",confirmLabel:"پشتڕاستکردنەوە",tfTitle:"شیکاری چەند تایمفرەیم",disclaimer:"ئاگاداری: ئەم ئامرازە بۆ یارمەتی شیکارییە و قازانج مسۆگەر ناکات. داتای API لەوانەیە دوا بکەوێت یان سنووردار بێت. هەمیشە مەترسی مامەڵەکەت بەڕێوەببە."},
+en:{tag:"Gold market analyzer · 1M to 4H",marketTitle:"Data connection and market inputs",apiLabel:"Twelve Data API Key",saveKey:"Save API key",clearKey:"Clear",symbolLabel:"Symbol",priceLabel:"Current price (manual)",supportLabel:"Support",resistanceLabel:"Resistance",baseModeLabel:"GANN base mode",baseLabel:"GANN Base Price",analyze:"Analyze",auto:"Auto data",signalTitle:"Analysis result",priceNowLabel:"Market price",biasLabel:"Bias",scoreLabel:"Confluence",confirmLabel:"Confirmation",tfTitle:"Multi-timeframe analysis",disclaimer:"Disclaimer: This tool assists analysis and does not guarantee profit. API data may be delayed or limited. Always manage trading risk."}
+};
+function setText(id,key){if($(id)&&translations[english?"en":"ku"][key])$(id).textContent=translations[english?"en":"ku"][key]}
+function lang(){let t=translations[english?"en":"ku"];Object.keys(t).forEach(k=>{let el=$(k);if(el)el.textContent=t[k]});$("langBtn").textContent=english?"کوردی":"English";
+$("chartTitle").textContent=english?"Live candlestick chart":"چارتی ڕاستەقینەی کندڵ";
+$("chartNote").textContent=english?"V12 analyzes closed candles; BUY/SELL arrows appear only when all conditions confirm. Internet is required for the chart library.":"تێبینی V12: هەڵسەنگاندنی ئاراستە و کندڵ لەسەر کندڵە داخراوەکانە؛ تیرەکانی BUY/SELL تەنها کاتێک دەردەکەون کە هەموو مەرجەکان پشتڕاست بن. بۆ چارت ئینتەرنێت پێویستە.";
+document.documentElement.lang=english?"en":"ku";document.documentElement.dir=english?"ltr":"rtl"}
+$("langBtn").onclick=()=>{english=!english;lang()};
+$("baseMode").onchange=()=>{$("base").disabled=$("baseMode").value!=="manual";renderGann()};
+$("saveKey").onclick=()=>{let k=$("apiKey").value.trim();if(!k){setStatus("API key بەتاڵە.","API key is empty.");return}localStorage.setItem("gold_ai_pro_td_key",k);setStatus("کلیلی API لەم وێبگەڕەدا پاشەکەوت کرا.","API key saved in this browser.")};
+$("clearKey").onclick=()=>{localStorage.removeItem("gold_ai_pro_td_key");$("apiKey").value="";setStatus("کلیلی پاشەکەوتکراو سڕایەوە.","Saved API key cleared.")};
+$("apiKey").value=localStorage.getItem("gold_ai_pro_td_key")||"";
+function setStatus(ku,en){$("apiStatus").textContent=english?en:ku}
+function num(x){if(x===null||x===undefined||String(x).trim()===""||String(x).trim()==="—")return null;let v=Number(x);return Number.isFinite(v)?v:null}
+function fmt(x){return Number.isFinite(x)?x.toFixed(2):"—"}
+function ema(values,period){if(values.length<period)return null;let k=2/(period+1),e=values.slice(0,period).reduce((a,b)=>a+b,0)/period;for(let i=period;i<values.length;i++)e=values[i]*k+e*(1-k);return e}
+function aggregate(src,minutes){
+  if(!Array.isArray(src)||!src.length)return [];
+  let buckets=new Map();
+  for(const c of src){
+    let t=new Date(String(c.datetime).replace(" ","T")+"Z").getTime();
+    if(!Number.isFinite(t))continue;
+    let start=Math.floor(t/(minutes*60000))*(minutes*60000);
+    if(!buckets.has(start)){
+      buckets.set(start,{datetime:new Date(start).toISOString().slice(0,19).replace("T"," "),open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:+c.volume||0});
+    }else{
+      let b=buckets.get(start);b.high=Math.max(b.high,+c.high);b.low=Math.min(b.low,+c.low);b.close=+c.close;b.volume+=(+c.volume||0);
+    }
+  }
+  return [...buckets.entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+}
+function tfCandles(raw,h1,h4){return {"1M":raw,"5M":aggregate(raw,5),"15M":aggregate(raw,15),"1H":h1||[],"4H":h4||[]}}
+function chartTime(dt){let d=new Date(String(dt).replace(" ","T")+"Z");return Math.floor(d.getTime()/1000)}
+function renderChart(){
+ const box=$("priceChart");
+ if(!window.LightweightCharts){$("chartStatus").textContent=english?"Chart library did not load. Check your internet connection and reopen the page.":"کتێبخانەی چارت بارنەبوو؛ ئینتەرنێت بپشکنە و پەڕەکە دووبارە بکەرەوە.";return}
+ if(!priceChart){
+  priceChart=LightweightCharts.createChart(box,{width:box.clientWidth,height:320,layout:{background:{color:"#0c1728"},textColor:"#a6b4c9"},grid:{vertLines:{color:"#1b2b42"},horzLines:{color:"#1b2b42"}},rightPriceScale:{borderColor:"#2b3d58"},timeScale:{borderColor:"#2b3d58",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal}});
+  candleSeries=priceChart.addCandlestickSeries({upColor:"#39cf91",downColor:"#ff777e",borderUpColor:"#39cf91",borderDownColor:"#ff777e",wickUpColor:"#39cf91",wickDownColor:"#ff777e"});
+  if(window.ResizeObserver){new ResizeObserver(()=>priceChart.applyOptions({width:box.clientWidth})).observe(box)}
+ }
+ const list=candles[chartInterval]||[];
+ if(!list.length){$("chartStatus").textContent=english?"No candle data yet. Connect the API and refresh.":"هێشتا داتای کندڵ نییە؛ API پەیوەست بکە و نوێکردنەوە بکە.";return}
+ const data=list.map(c=>({time:chartTime(c.datetime),open:+c.open,high:+c.high,low:+c.low,close:+c.close})).filter(c=>Number.isFinite(c.time)&&c.open>0&&c.high>0&&c.low>0&&c.close>0);
+ candleSeries.setData(data);
+ drawChartLevels();
+ priceChart.timeScale().fitContent();
+ $("chartStatus").textContent=(english?"Showing ":"پیشاندانی ")+chartInterval+" · "+data.length+" "+(english?"candles · latest close: ":"کندڵ · دوا داخستن: ")+fmt(data.at(-1).close);
+ $("chart1m").className=chartInterval==="1M"?"":"secondary";
+ $("chart5m").className=chartInterval==="5M"?"":"secondary";
+}
+function drawChartLevels(){
+ if(!candleSeries||!candles[chartInterval]||!candles[chartInterval].length)return;
+ chartPriceLines.forEach(line=>{try{candleSeries.removePriceLine(line)}catch(e){}});chartPriceLines=[];
+ const p=num($("manualPrice").value)||num($("currentPrice").textContent);if(!(p>0))return;
+ const piv=pivotLevels(candles["1H"]||candles[chartInterval]);
+ const support=num($("support").value)??(piv?piv.support:null),resistance=num($("resistance").value)??(piv?piv.resistance:null);
+ const add=(price,title,color,style)=>{if(!(price>0)||!Number.isFinite(price))return;chartPriceLines.push(candleSeries.createPriceLine({price, title, color, lineWidth:2,lineStyle:style||LightweightCharts.LineStyle.Dashed,axisLabelVisible:true}));};
+ add(support,"SUPPORT", "#39cf91");add(resistance,"RESISTANCE","#ff777e");
+ const base=$("baseMode").value==="manual"?num($("base").value):p;
+ if(base>0){const root=Math.sqrt(base);[45,90,180,360].forEach(deg=>{add((root+deg/180)**2,"GANN +"+deg+"°","#e8bd55",LightweightCharts.LineStyle.Dotted);add((root-deg/180)**2,"GANN -"+deg+"°","#76b9ff",LightweightCharts.LineStyle.Dotted)})}
+ const chartBars=candles[chartInterval],latestClosed=chartBars.length>1?chartBars.at(-2):null,signal=$("signal").textContent;let markers=[];
+ if(latestClosed&&(signal==="BUY WATCH"||signal==="SELL WATCH")){markers=[{time:chartTime(latestClosed.datetime),position:signal==="BUY WATCH"?"belowBar":"aboveBar",color:signal==="BUY WATCH"?"#39cf91":"#ff777e",shape:signal==="BUY WATCH"?"arrowUp":"arrowDown",text:signal}];}
+ candleSeries.setMarkers(markers);
+}
+function setChartInterval(tf){chartInterval=tf;renderChart()}
+function closedCandles(list){return list&&list.length>1?list.slice(0,-1):[]}
+function direction(list){if(!list||list.length<30)return null;let closes=list.map(x=>+x.close),e9=ema(closes,9),e21=ema(closes,21),last=closes.at(-1);if(e9===null||e21===null)return null;return last>e9&&e9>e21?"BULLISH":last<e9&&e9<e21?"BEARISH":"RANGE"}
+function candleTrigger(list){if(!list||list.length<3)return null;let a=list.at(-1),b=list.at(-2);let body=Math.abs(+a.close-(+a.open)),range=+a.high-(+a.low);if(!range)return null;if(+a.close>+a.open&&(+a.close-(+a.low))/range>.7)return "BULL";if(+a.close<+a.open&&((+a.high)-(+a.close))/range>.7)return "BEAR";return "NONE"}
+function pivotLevels(list){if(!list||list.length<15)return null;let recent=list.slice(-30,-1);return {support:Math.min(...recent.map(x=>+x.low)),resistance:Math.max(...recent.map(x=>+x.high))}}
+function renderGann(){let p=num($("manualPrice").value)||num($("currentPrice").textContent),base=$("baseMode").value==="manual"?num($("base").value):p; if(!(p>0)||!(base>0)){$("gannLevels").innerHTML="";$("nearest").textContent="GANN: —";return}let r=Math.sqrt(base),arr=[];[45,90,180,360].forEach(d=>{arr.push({d,s:"UP",v:(r+d/180)**2},{d,s:"DOWN",v:(r-d/180)**2})});arr.forEach(x=>x.dist=Math.abs(x.v-p));arr.sort((a,b)=>a.d-b.d||(a.s==="UP"?-1:1));$("baseUsed").textContent="Base: "+fmt(base);$("marketUsed").textContent="Market: "+fmt(p);$("gannLevels").innerHTML=arr.map(x=>`<div class="level"><small>${x.s} ${x.d}°</small><b>${fmt(x.v)}</b><small>Distance ${fmt(x.dist)}</small></div>`).join("");let near=arr.reduce((a,b)=>b.dist<a.dist?b:a);$("nearest").textContent=(english?"Nearest GANN: ":"نزیکترین GANN: ")+near.d+"° "+near.s+" · "+fmt(near.v)+" · "+(english?"Distance ":"دووری ")+fmt(near.dist)}
+function showSNR(p,levels){let s=num($("support").value),r=num($("resistance").value);if(s===null&&levels)s=levels.support;if(r===null&&levels)r=levels.resistance;$("showSupport").textContent=fmt(s);$("showResistance").textContent=fmt(r);$("supportDist").textContent=s?fmt(Math.abs(p-s)):"—";$("resistanceDist").textContent=r?fmt(Math.abs(r-p)):"—";$("snrStatus").textContent=s&&r?(p>s&&p<r?(english?"Price is between support and resistance.":"نرخ لە نێوان پشتگیری و بەرگرییە."):(english?"Price is outside the S/R range.":"نرخ لە دەرەوەی مەودای S/R ـە.")):(english?"Enter manual S/R or load candle data.":"SNR بە دەست داخڵ بکە یان داتای کندڵ باربکە.");return {support:s,resistance:r}}
+
+function alertText(ku,en){return english?en:ku}
+function updateAlertStatus(ku,en){const el=$("alertStatus");if(el)el.textContent=alertText(ku,en)}
+function addAlert(kind,ku,en){
+  if(!alertsEnabled)return;
+  const now=Date.now(),key=kind;
+  if(lastAlertTimes[key]&&now-lastAlertTimes[key]<ALERT_COOLDOWN_MS)return;
+  lastAlertTimes[key]=now;
+  const message=alertText(ku,en),stamp=new Date().toLocaleTimeString();
+  alertLog.unshift({message,stamp});
+  alertLog=alertLog.slice(0,8);
+  $("alertList").innerHTML=alertLog.map(x=>`<div class="alert-item"><b>${x.stamp}</b> · ${x.message}</div>`).join("");
+  if($("alertSound").value==="on")playAlertTone();
+  if("Notification" in window && Notification.permission==="granted"){
+    try{new Notification("GOLD AI PRO V12",{body:message,tag:"gold-ai-"+kind})}catch(e){}
+  }
+}
+function playAlertTone(){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    const ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.connect(gain);gain.connect(ctx.destination);osc.type="sine";osc.frequency.value=880;
+    gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.16,ctx.currentTime+.03);
+    gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.35);osc.start();osc.stop(ctx.currentTime+.36);
+    osc.onended=()=>ctx.close();
+  }catch(e){}
+}
+async function enableSmartAlerts(){
+  alertsEnabled=true;
+  let permission="unsupported";
+  if("Notification" in window){
+    try{permission=await Notification.requestPermission()}catch(e){permission=Notification.permission}
+  }
+  updateAlertStatus(
+    permission==="granted"?"ئاگادارکردنەوە چالاکە؛ دەنگ و Notification ئامادەن.":"ئاگادارکردنەوەی ناوخۆی پەڕە چالاکە؛ مۆڵەتی Notification نەدراوە.",
+    permission==="granted"?"Alerts enabled; sound and browser notifications are ready.":"In-page alerts are enabled; browser notification permission was not granted."
+  );
+  if(permission!=="granted" && "Notification" in window){
+    // In-page alert log and sound remain available even without browser notifications.
+  }
+}
+function checkSmartAlerts(p,dirs,sig,base,levels,snr){
+  if(!alertsEnabled||!(p>0))return;
+  const threshold=Math.max(.01,Math.min(2,num($("alertDistance").value)||.15))/100;
+  if(base>0){
+    const root=Math.sqrt(base);
+    let all=[];
+    [45,90,180,360].forEach(d=>{all.push({d,side:"UP",v:(root+d/180)**2},{d,side:"DOWN",v:(root-d/180)**2})});
+    const nearest=all.reduce((a,b)=>Math.abs(a.v-p)<Math.abs(b.v-p)?a:b);
+    if(Math.abs(nearest.v-p)/p<=threshold){
+      addAlert("gann-"+nearest.d+"-"+nearest.side,
+        `نرخ نزیکە لە GANN ${nearest.d}° ${nearest.side}: ${fmt(nearest.v)}`,
+        `Price is near GANN ${nearest.d}° ${nearest.side}: ${fmt(nearest.v)}`);
+    }
+  }
+  const previous=lastObservedPrice;
+  if(previous!==null&&snr){
+    if(snr.resistance>0&&previous<=snr.resistance&&p>snr.resistance)
+      addAlert("res-break","نرخ بەرگری شکاند: "+fmt(snr.resistance),"Resistance breakout: "+fmt(snr.resistance));
+    if(snr.support>0&&previous>=snr.support&&p<snr.support)
+      addAlert("sup-break","نرخ پشتگیری شکاند: "+fmt(snr.support),"Support breakdown: "+fmt(snr.support));
+  }
+  if((sig==="BUY WATCH"||sig==="SELL WATCH")&&sig!==lastSignalState){
+    addAlert("signal-"+sig,sig==="BUY WATCH"?"مەرجەکانی BUY WATCH پشتڕاست بوونەوە.":"مەرجەکانی SELL WATCH پشتڕاست بوونەوە.",
+      sig+" conditions confirmed.");
+  }
+  ["4H","1H","15M","5M","1M"].forEach(tf=>{
+    const now=dirs[tf],before=lastBiasState[tf];
+    if(now&&before&&now!==before&&now!=="RANGE"&&before!=="RANGE"){
+      addAlert("trend-"+tf+"-"+now,`گۆڕانی ئاراستەی ${tf}: ${before} ← ${now}`,`${tf} trend changed: ${before} → ${now}`);
+    }
+  });
+  lastObservedPrice=p;lastSignalState=sig;lastBiasState={...dirs};
+}
+
+function analyze(){let p=num($("manualPrice").value)||num($("currentPrice").textContent);if(!(p>0)){ $("signal").textContent="WAIT";$("reason").textContent=english?"Enter a valid price or connect market data.":"نرخی دروست داخڵ بکە یان داتای بازاڕ پەیوەست بکە.";return}
+$("currentPrice").textContent=fmt(p);let dirs={},scoreBuy=0,scoreSell=0;let closed={};["4H","1H","15M","5M","1M"].forEach(tf=>{closed[tf]=closedCandles(candles[tf]);dirs[tf]=direction(closed[tf]);let el=$("tf"+tf.toLowerCase());el.textContent=dirs[tf]|| (english?"No data":"داتا نییە");el.className=dirs[tf]==="BULLISH"?"good":dirs[tf]==="BEARISH"?"bad":"warn"});
+let bias4=dirs["4H"],bias1=dirs["1H"],trigger=candleTrigger(closed["1M"]),trend15=dirs["15M"],trend5=dirs["5M"];
+if(bias4==="BULLISH")scoreBuy+=2;if(bias4==="BEARISH")scoreSell+=2;
+if(bias1==="BULLISH")scoreBuy++;if(bias1==="BEARISH")scoreSell++;
+if(trend15==="BULLISH")scoreBuy++;if(trend15==="BEARISH")scoreSell++;
+if(trend5==="BULLISH")scoreBuy++;if(trend5==="BEARISH")scoreSell++;
+if(trigger==="BULL")scoreBuy++;if(trigger==="BEAR")scoreSell++;
+let lv=pivotLevels(closed["1H"]),snr=showSNR(p,lv);let mss="—";
+if(closed["1H"]&&closed["1H"].length>10){let last=closed["1H"].at(-1),prev=closed["1H"].slice(-8,-1);if(+last.close>Math.max(...prev.map(x=>+x.high)))mss="BULLISH MSS";else if(+last.close<Math.min(...prev.map(x=>+x.low)))mss="BEARISH MSS";else mss="NO MSS"}
+$("mss").textContent=mss;$("emaBias").textContent=bias4||"—";$("liquidity").textContent=trigger||"—";
+let sig="WAIT",bias=english?"Mixed":"تێکەڵ",entry=null,sl=null,tp1=null,tp2=null,rr="—",why=english?"Conditions are incomplete or mixed.":"مەرجەکان تەواو نین یان تێکەڵن.";
+let buyOk=scoreBuy>=6&&scoreBuy>scoreSell&&bias4==="BULLISH"&&bias1==="BULLISH"&&trigger==="BULL";
+let sellOk=scoreSell>=6&&scoreSell>scoreBuy&&bias4==="BEARISH"&&bias1==="BEARISH"&&trigger==="BEAR";
+if(buyOk||sellOk){let buy=buyOk;sig=buy?"BUY WATCH":"SELL WATCH";bias=buy?(english?"Bullish":"سەرەوە"):(english?"Bearish":"نزولی");entry=p;let risk=Math.max(p*.001,Math.abs(p-(buy?num(snr.support):num(snr.resistance))||p*.001));risk=Math.min(risk,p*.004);sl=buy?p-risk:p+risk;tp1=buy?p+risk*1.5:p-risk*1.5;tp2=buy?p+risk*2:p-risk*2;rr="1:1.5 / 1:2";why=english?"All required conditions aligned using closed candles. This is a WATCH alert, not an order; verify risk and levels before trading.":"هەموو مەرجەکان بە کندڵی داخراو هاوتەریب بوون. ئەمە ئاگادارکردنەوەی WATCH ـە، نەک فەرمانی مامەڵە؛ پێش مامەڵە مەترسی و ئاستەکان بپشکنە."}
+$("signal").textContent=sig;$("bias").textContent=bias;$("score").textContent=Math.max(scoreBuy,scoreSell)+"/6";$("confirm").textContent=trigger||"—";$("entry").textContent=fmt(entry);$("sl").textContent=fmt(sl);$("tp1").textContent=fmt(tp1);$("tp2").textContent=fmt(tp2);$("rr").textContent=rr;$("reason").textContent=why;
+$("structureNote").textContent=english?`4H ${bias4||"no data"} · 1H ${bias1||"no data"} · last CLOSED 1M candle ${trigger||"no data"} · MSS ${mss}`:`4H ${bias4||"داتا نییە"} · 1H ${bias1||"داتا نییە"} · دوا کندڵی داخراوی 1M ${trigger||"داتا نییە"} · MSS ${mss}`;
+renderGann();drawChartLevels();
+let alertBase=$("baseMode").value==="manual"?num($("base").value):p;
+checkSmartAlerts(p,dirs,sig,alertBase,null,snr)}
+async function fetchSeries(symbol,interval,size,key){let url=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=${size}&apikey=${encodeURIComponent(key)}`;let res=await fetch(url);let data=await res.json();if(!res.ok||data.status==="error"||!data.values)throw new Error(data.message||(`No ${interval} candle data returned`));return data.values.slice().reverse().map(x=>({datetime:x.datetime,open:+x.open,high:+x.high,low:+x.low,close:+x.close,volume:+x.volume||0})).filter(x=>x.close>0)}
+async function loadData(){let key=$("apiKey").value.trim()||localStorage.getItem("gold_ai_pro_td_key"),symbol=$("symbol").value.trim()||"XAU/USD";if(!key){setStatus("تکایە کلیلی API دابنێ. نرخی دەستی هەر کار دەکات.","Please enter an API key. Manual price still works.");return}
+$("refreshBtn").disabled=true;setStatus("داتای 1M و 1H و 4H داوا دەکرێت...","Requesting 1M, 1H and 4H candles...");
+try{let results=await Promise.all([fetchSeries(symbol,"1min",500,key),fetchSeries(symbol,"1h",100,key),fetchSeries(symbol,"4h",100,key)]);let raw=results[0],h1=results[1],h4=results[2];if(raw.length<30)throw new Error("Not enough 1M candles (need 30+).");if(h1.length<30||h4.length<30)throw new Error(`Insufficient higher-timeframe history: 1H ${h1.length}, 4H ${h4.length}. Need at least 30 candles for each.`);candles=tfCandles(raw,h1,h4);let latest=raw.at(-1);$("manualPrice").value=latest.close.toFixed(2);$("currentPrice").textContent=fmt(latest.close);lastDataAt=new Date();setStatus((english?"Connected · latest 1M candle: ":"پەیوەست بوو · دوا کندڵی 1M: ")+latest.datetime+` · 1M ${raw.length}, 1H ${h1.length}, 4H ${h4.length} `+(english?"candles":"کندڵ"));analyze();renderChart()}
+catch(e){setStatus((english?"API/data error: ":"هەڵەی API/داتا: ")+e.message+" · "+(english?"Check symbol, API plan and request credits.":"Symbol و پلانی API و کرێدیتی داواکاری بپشکنە."))}
+finally{$("refreshBtn").disabled=false}}
+
+$("enableAlerts").onclick=enableSmartAlerts;
+$("clearAlerts").onclick=()=>{alertLog=[];$("alertList").innerHTML='<div class="alert-item">هێشتا هیچ ئاگادارکردنەوەیەک نییە.</div>';updateAlertStatus("لیستی ئاگادارکردنەوە پاککرایەوە.","Alert list cleared.")};
+$("chart1m").onclick=()=>setChartInterval("1M");$("chart5m").onclick=()=>setChartInterval("5M");
+$("refreshBtn").onclick=loadData;$("autoBtn").onclick=()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("autoBtn").textContent=english?"Auto data":"داتای ئۆتۆماتیک";setStatus("نوێکردنەوەی خۆکار وەستێنرا.","Automatic refresh stopped.");return}loadData();autoTimer=setInterval(loadData,60000);$("autoBtn").textContent=english?"Stop auto":"وەستاندنی ئۆتۆماتیک";setStatus("نوێکردنەوە هەر 60 چرکە جارێکە. ئەگەر API سنووری هەبوو، بوەستێنە.","Auto refresh every 60 seconds. Stop if API limits are reached.")};
+$("analyzeBtn").onclick=analyze;["manualPrice","support","resistance","base"].forEach(id=>$(id).addEventListener("input",()=>{let p=num($("manualPrice").value);if(p)showSNR(p,null);renderGann()}));
+lang();let saved=localStorage.getItem("gold_ai_pro_td_key");if(saved)setStatus("کلیلی API پاشەکەوتکراوە؛ دوگمەی نوێکردنەوە دابگرە.","Saved API key found; press Refresh to load data.");renderGann();
+</script></body></html>
